@@ -1,0 +1,6 @@
+interface:
+  display_name: "Unslop"
+  short_description: "Cut AI tells from any writing"
+  default_prompt: "Use $unslop to edit this text and remove AI writing patterns without changing its meaning."
+policy:
+  allow_implicit_invocation: false
