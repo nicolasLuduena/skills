@@ -4,7 +4,7 @@ description: Break a plan, spec, or the current conversation into a set of trace
 disable-model-invocation: true
 metadata:
   fork:
-    change: "The quiz shows each ticket's acceptance criteria and asks the user to confirm them, so the agent proposes what done means but the user decides. The vertical-slice rules moved to the vertical-slicing skill, which adds first use: a definition lands in the ticket that first uses it, never in one that prepares for later tickets. The wide-refactor expand ships with its first migrate batch for the same reason."
+    change: "The quiz shows each ticket's acceptance criteria and asks the user to confirm them, so the agent proposes what done means but the user decides. The vertical-slice rules moved to the vertical-slicing skill, which adds first use: a definition lands in the ticket that first uses it, never in one that prepares for later tickets. The wide-refactor expand ships with its first migrate batch for the same reason. Appends an agent-models marker when applying ready-for-agent and local defaults exist."
 ---
 
 # To Tickets
@@ -57,6 +57,8 @@ Publish the approved tickets. **How** depends on the tracker `/setup-matt-pocock
 
 - **Local files** → write one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers/titles it depends on. Use the per-ticket file template below: one ticket per file, never a single combined file.
 - **A real issue tracker (GitHub, Linear, …)** → publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. If the source was an existing issue, make each ticket its sub-issue (tracker doc's operation). Apply the `ready-for-agent` triage label unless instructed otherwise; the tickets are agent-grabbable by construction.
+
+When a ticket gets `ready-for-agent`, read `.agents/verification.local.md` (if present) for the repo's default models (`implement`, `review`, optional `test`) or use models the user named, and append `<!-- agent-models: implement=<model>, review=<model> -->` (plus `, test=<model>` when set) as the last line of the ticket body. Omit the marker if no models are configured or named.
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
 

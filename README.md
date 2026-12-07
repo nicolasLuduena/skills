@@ -4,7 +4,8 @@ The skills my agents and I run on. A frozen fork of
 [mattpocock/skills](https://github.com/mattpocock/skills) plus two of
 [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s, two of
 [ponytail](https://github.com/DietrichGebert/ponytail)'s, [improve](https://github.com/shadcn/improve) from shadcn,
-[humanizer](https://github.com/blader/humanizer) from blader and six of our own; `FORK.md` says what was taken from where and what was changed.
+[humanizer](https://github.com/blader/humanizer) from blader,
+[socratic-tutor](https://github.com/janestreet/agent_skills) from Jane Street and seven of our own; `FORK.md` says what was taken from where and what was changed.
 
 ## Layout
 
@@ -15,10 +16,28 @@ The skills my agents and I run on. A frozen fork of
   `maintain-verification-skill`, which make and keep a Repo's `verify-<app>`
   skill, the thing `implement` drives. Its Evidence ends up in the PR body.
 - `skills/hand/`: skills I invoke myself. `setup-matt-pocock-skills` is the
-  one-time setup a Repo needs before `loop/` and `hand/` can read its tracker.
+  one-time setup a Repo needs before `loop/` and `hand/` can read its tracker,
+  verification config, and review rules.
 
 Every skill is one folder with a `SKILL.md`, and an `agents/openai.yaml` for
 codex's invocation policy.
+
+## How a ticket moves
+
+![State machine of a ticket, from triage to a draft PR](docs/ticket-states.png)
+
+Blue is a triage label, green a phase of `implement`, yellow waits on me, red
+stops. `/implement-loop` agrees a batch of `ready-for-agent` tickets with me and
+starts `implement` on each, stacking a ticket on its blocker's PR when it has
+only one open.
+
+The agent running `implement` coordinates. It hands three phases to subagents,
+each on the model the ticket's `agent-models` marker names:
+
+![The subagents implement launches, and what each one does](docs/subagents.png)
+
+Each diagram's source is the `.excalidraw` file beside it in `docs/`: open it
+at [excalidraw.com](https://excalidraw.com) and export the PNG over the old one.
 
 ## Install
 
@@ -27,6 +46,10 @@ codex's invocation policy.
 current. Re-run it after adding, removing or renaming a skill; it also drops
 the links to skills that moved or went. Leave the `mattpocock-skills` plugin
 uninstalled: every skill would show twice.
+
+`code-review` needs the [Open Code Review](https://github.com/alibaba/open-code-review)
+CLI on the `PATH`: `npm install -g @alibaba-group/open-code-review`. It only
+resolves review rules (`ocr delegate rule`), so it needs no API key.
 
 ## Machine setup
 

@@ -2,6 +2,9 @@
 name: triage
 description: Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and write agent-ready briefs.
 disable-model-invocation: true
+metadata:
+  fork:
+    change: "Appends the agent-models marker to the issue body when applying ready-for-agent, reading defaults from .agents/verification.local.md."
 ---
 
 # Triage
@@ -76,7 +79,7 @@ Show counts and a one-line summary per item. Let the maintainer pick.
 4. **Grill (if needed).** If the request needs fleshing out, call the Skill tool twice, for "grilling" and "domain-modeling", and grill it into shape a round of questions at a time, sharpening domain terms and updating `GLOSSARY.md`/ADRs inline as decisions land.
 
 5. **Apply the outcome:**
-   - `ready-for-agent`: post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)).
+   - `ready-for-agent`: post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)). Also read `.agents/verification.local.md` (if present) for default models (`implement`, `review`, optional `test`) or use models the maintainer named, and append `<!-- agent-models: implement=<model>, review=<model> -->` (plus `, test=<model>` when set) to the end of the issue description, replacing any marker already there (omit when no models are configured or named).
    - `ready-for-human`: same structure as an agent brief, but note why it can't be delegated (judgment calls, external access, design decisions, manual testing).
    - `needs-info`: post triage notes (template below).
    - For `wontfix`, close the issue, with the comment depending on *why*:

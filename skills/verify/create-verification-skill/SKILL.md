@@ -6,7 +6,7 @@ metadata:
   fork:
     source: https://github.com/cursor/plugins/tree/main/pstack (Lauren Tan, poteto; MIT, see ../LICENSE)
     copied: cursor/plugins@9d76bca, 2026-10-11
-    change: "Generated skill lives in .agents/skills/verify-<app>/ so every Harness finds it; Evidence under .evidence/<issue>/, kept out of git and shown in the PR body. Em-dashes rewritten per the repo rule."
+    change: "Generated skill lives in .agents/skills/verify-<app>/ so every Harness finds it; Evidence under .evidence/<issue>/, kept out of git and shown in the PR body. Reads docs/agents/verification.md and .agents/verification.local.md, supports library repos directly (Build and Doctor, Checks, Evidence) without faking server Launch and Cleanup, and points at the suite table in docs/agents/verification.md so commands live in one place. Em-dashes rewritten per the repo rule."
 ---
 
 # Create a verification skill
@@ -18,6 +18,7 @@ Every serious project needs a scripted way to drive the real app and prove behav
 Answer these from the codebase and only ask the user what you cannot observe:
 
 - **Surface:** what does a user actually touch? A web UI, a CLI/TUI, a desktop app, an API, a mobile app, a library? A repo can have several; pick the primary one and note the rest.
+- **Verification config:** read `docs/agents/verification.md` and `.agents/verification.local.md` (if present) for protected paths, suite commands, and whether each suite runs `local`, `ci`, or `remote`. Never copy personal hostnames or environment IDs from `.agents/verification.local.md` into the committed skill; point at `.agents/verification.local.md` instead.
 - **Run:** how does the app start locally? Prefer the repo's own documented dev command (package scripts, Makefile, README quickstart). Note ports, env vars, seed data, auth.
 - **Drive:** how can an agent interact with it programmatically? Existing harnesses first: Playwright/Cypress specs, expect scripts, PTY helpers, curl-able endpoints, a debug port. Only then pick a generic recipe: browser/CDP for web and Electron, a tmux/PTY harness for CLI/TUI, plain HTTP for services.
 - **Observe:** what evidence can be captured? Screenshots, terminal transcripts, response bodies, logs, exit codes, DB state.
@@ -36,13 +37,19 @@ Write `.agents/skills/verify-<app>/SKILL.md` with YAML frontmatter (`name: verif
 - **Cleanup:** how to tear down instances the run created. Never kill by process name; kill what you started. Cleanup removes instances and scratch state, never the evidence: proof artifacts survive the teardown, in a location the skill names.
 - **Helpers:** any script the skill ships is executable and its invocation is shown in the skill body. A helper the reader has to reverse-engineer is not a helper.
 
+For a **library or non-interactive repo** (a crate, parser, compiler, or SDK with no server or UI to drive), replace fake Launch, Drive, and Cleanup sections with:
+
+- **Build and Doctor:** compile or check the library and verify required tools (for example, `cargo`, fuzz/mutation runners, or remote connectivity when `remote` suites exist).
+- **Checks:** when `docs/agents/verification.md` has a suite table, point at it and say how to honor each tier (`local` in this checkout, `remote` via gitignored `.agents/verification.local.md`, `ci` deferred to CI). Never copy its commands. Without one, list the exact commands for unit, integration, contract, and lint checks here.
+- **Evidence:** capture command transcripts and pass/fail summaries under `.evidence/<issue>/`, kept out of git and quoted in the PR body.
+
 ## 3. Seed the feature map
 
-Create `.agents/skills/verify-<app>/features/README.md` plus one file per user-facing feature you can identify (aim for the top 3-5 to start, from routes, commands, menus, or docs). Follow the shape in [`references/feature-map-example/`](references/feature-map-example/), with a README index and one file per feature. Each file answers, from the user's point of view: what the feature is, how to reach it, how to drive it with the harness, and what observable end state proves it works. The four H2s are `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`. The map is the repo's maintained verification source; a proof that drives one convenient entry point is incomplete when the map lists others.
+Create `.agents/skills/verify-<app>/features/README.md` plus one file per user-facing feature you can identify (aim for the top 3-5 to start, from routes, commands, menus, or docs; for a library, map the primary public modules or contract suites). Follow the shape in [`references/feature-map-example/`](references/feature-map-example/), with a README index and one file per feature. Each file answers, from the user's point of view: what the feature is, how to reach it, how to drive it with the harness, and what observable end state proves it works. The four H2s are `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`. The map is the repo's maintained verification source; a proof that drives one convenient entry point is incomplete when the map lists others.
 
 ## 4. Prove the generated skill before handing it over
 
-Run its own instructions end to end once: launch, doctor, drive ONE mapped feature (one is enough; the map exists so later runs can cover the rest), capture evidence, clean up. After cleanup, confirm the evidence still exists at the named location. A cleanup that eats the proof fails this step. Fix what fails, and run the generated cleanup after every failed iteration too, so broken attempts don't strand processes and ports. A generated skill that was never executed is a draft, not a deliverable.
+Run its own instructions end to end once: launch, doctor, drive ONE mapped feature (one is enough; the map exists so later runs can cover the rest), capture evidence, clean up. For a library skill, that is Build and Doctor, then the checks, then evidence. After cleanup, confirm the evidence still exists at the named location. A cleanup that eats the proof fails this step. Fix what fails, and run the generated cleanup after every failed iteration too, so broken attempts don't strand processes and ports. A generated skill that was never executed is a draft, not a deliverable.
 
 ## 5. Offer the maintenance loop
 
