@@ -92,6 +92,14 @@ license beside it. Changes: it is user-invoked, and section 8 names the dash
 characters by code point and shows double hyphens in its example, so the file
 holds no em-dash. The wording is otherwise upstream's.
 
+## Jane Street's socratic-tutor
+
+`skills/hand/socratic-tutor` comes from [janestreet/agent_skills](https://github.com/janestreet/agent_skills)
+by Jane Street, MIT, copied at `45a7e47` on 2026-12-07 with the license beside
+it. Changes: it is user-invoked, and its em-dashes are rewritten as commas or
+colons. The wording is otherwise upstream's. `hand/teach` keeps lessons in a
+workspace across sessions; this one quizzes in the chat.
+
 ## Verification: Lauren Tan's, with credit
 
 `skills/verify/` holds two skills from [pstack](https://github.com/cursor/plugins/tree/main/pstack)
