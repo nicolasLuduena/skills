@@ -4,7 +4,7 @@ Per-repo verification policy read by `implement`, `implement-spec`, `code-review
 
 ## Protected paths
 
-Only a test-author commit (`test(<id>): freeze acceptance tests` or `test(<id>): amend frozen tests`) may change or delete these paths or this file. Anyone may add files under them. The test-author adds the tests and fixtures it creates to this list.
+Only a test-author commit (`test(<id>): freeze acceptance tests` or `test(<id>): amend frozen tests`) may change or delete these paths or this file. Anyone may add files under them. The test-author adds the tests and fixtures it creates or changes to this list.
 
 - `<path-or-glob>` (for example, `tests/fixtures/**`, `tests/vectors/**`)
 

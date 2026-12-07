@@ -12,7 +12,7 @@ Audit the Repo named by the argument (`owner/name`) and file its top findings as
 
 - `PRODUCT.md`, its `## Gardening` section: the **pre-approved** categories, one per item. No section, or no file, means nothing is pre-approved.
 - `AGENTS.md` or `CLAUDE.md`: the Repo's Source (GitHub Issues through `gh`, or a Linear team) and how agents write to it, such as a bot wrapper used in place of `gh` or a fingerprint line every body must end with. Every read and write below goes to that Source by those rules.
-- `.agents/verification.local.md`, when present: default models (`implement`, `review`, optional `test`) for the trailing `agent-models` marker on `ready-for-agent` issues.
+- `.agents/verification.local.md`, when present (in a worktree, read it from the main checkout: the first path in `git worktree list`): default models (`implement`, `review`, optional `test`) for the trailing `agent-models` marker on `ready-for-agent` issues.
 - `GLOSSARY.md`, when present: its words go in every title and body you write.
 - The Source's open issues: every title, and which of them contain `Filed by quality-scan.` anywhere in their body. On GitHub, `gh issue list --repo <owner/name> --state open --limit 1000 --json number,title`, then the same with `--search '"Filed by quality-scan" in:body' --json number,labels`.
 - `git rev-parse HEAD` and `git status --porcelain`: the checkout's starting state.
@@ -80,7 +80,7 @@ Filed by quality-scan.
 None (can start immediately)
 ```
 
-Label a Gardening finding `gardening` and `ready-for-agent`, a Triage finding `needs-triage`. Create a label the Source lacks before its first use. For every issue labelled `ready-for-agent`, append `<!-- agent-models: implement=<model>, review=<model> -->` (plus `, test=<model>` when set) as the last line of the body when `.agents/verification.local.md` defines default models.
+Label a Gardening finding `gardening` and `ready-for-agent`, a Triage finding `needs-triage`. Create a label the Source lacks before its first use. For every issue labelled `ready-for-agent`, append `<!-- agent-models: implement=<model>, review=<model> -->` (plus `, test=<model>` when set) at the end of the body, directly above any line the Source requires last, when `.agents/verification.local.md` defines default models.
 
 Done when every finding marked file has its issue with its labels.
 

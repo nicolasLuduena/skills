@@ -24,7 +24,7 @@ Use the fixed point the user passed (a commit SHA, branch name, tag, `main`, `HE
 
 Capture the diff command (`git diff <fixed-point>...HEAD`) and commit list (`git log <fixed-point>..HEAD --oneline`). Confirm `git rev-parse <fixed-point>` succeeds and the diff is non-empty before spawning subagents.
 
-Resolve the `review` model in this order: caller argument, `<!-- agent-models: ... -->` marker on the originating issue, `.agents/verification.local.md`, else your own. Launch every subagent on it (via native subagents or `delegate_task` when the model belongs to another provider).
+Resolve the `review` model in this order: caller argument, `<!-- agent-models: ... -->` marker on the originating issue, `.agents/verification.local.md` (in a worktree, read it from the main checkout: the first path in `git worktree list`), else your own. Launch every subagent on it (via native subagents or `delegate_task` when the model belongs to another provider).
 
 ### 2. Identify the spec and standards sources
 
