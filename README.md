@@ -21,6 +21,21 @@ The skills my agents and I run on. A frozen fork of
 Every skill is one folder with a `SKILL.md`, and an `agents/openai.yaml` for
 codex's invocation policy.
 
+## How a ticket moves
+
+![State machine of a ticket, from triage to a draft PR](docs/ticket-states.png)
+
+Blue is a triage label, green a phase of `implement`, yellow waits on me, red
+stops.
+
+The agent running `implement` coordinates. It hands three phases to subagents,
+each on the model the ticket's `agent-models` marker names:
+
+![The subagents implement launches, and what each one does](docs/subagents.png)
+
+Each diagram's source is the `.excalidraw` file beside it in `docs/`: open it
+at [excalidraw.com](https://excalidraw.com) and export the PNG over the old one.
+
 ## Install
 
 `scripts/link-skills.sh` symlinks every skill into `~/.claude/skills`,
