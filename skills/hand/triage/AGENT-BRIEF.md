@@ -65,7 +65,11 @@ Be specific about edge cases and error conditions.
 **Out of scope:**
 - Thing that should NOT be changed or addressed in this issue
 - Adjacent feature that might seem related but is separate
+
+<!-- agent-models: implement=<model>, review=<model> -->
 ```
+
+Include the trailing `agent-models` marker (with optional `, test=<model>`) on the issue description whenever models are configured in `.agents/verification.local.md` or named during triage; omit it when none are set.
 
 ## Examples
 

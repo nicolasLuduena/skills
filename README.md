@@ -15,7 +15,8 @@ The skills my agents and I run on. A frozen fork of
   `maintain-verification-skill`, which make and keep a Repo's `verify-<app>`
   skill, the thing `implement` drives. Its Evidence ends up in the PR body.
 - `skills/hand/`: skills I invoke myself. `setup-matt-pocock-skills` is the
-  one-time setup a Repo needs before `loop/` and `hand/` can read its tracker.
+  one-time setup a Repo needs before `loop/` and `hand/` can read its tracker,
+  verification config, and review rules.
 
 Every skill is one folder with a `SKILL.md`, and an `agents/openai.yaml` for
 codex's invocation policy.
@@ -27,6 +28,10 @@ codex's invocation policy.
 current. Re-run it after adding, removing or renaming a skill; it also drops
 the links to skills that moved or went. Leave the `mattpocock-skills` plugin
 uninstalled: every skill would show twice.
+
+`code-review` needs the [Open Code Review](https://github.com/alibaba/open-code-review)
+CLI on the `PATH`: `npm install -g @alibaba-group/open-code-review`. It only
+resolves review rules (`ocr delegate rule`), so it needs no API key.
 
 ## Machine setup
 

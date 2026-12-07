@@ -6,7 +6,7 @@ metadata:
   fork:
     source: https://github.com/cursor/plugins/tree/main/pstack (Lauren Tan, poteto; MIT, see ../LICENSE)
     copied: cursor/plugins@9d76bca, 2026-10-11
-    change: "Looks under .agents/skills/verify-*/. Em-dashes rewritten per the repo rule."
+    change: "Looks under .agents/skills/verify-*/ and replaces suite commands copied from docs/agents/verification.md with a pointer to it, for library verification skills too. Em-dashes rewritten per the repo rule."
 ---
 
 # Maintain a verification skill
@@ -27,7 +27,7 @@ Only edit the verification skill's own directory (its SKILL.md, features/, and a
 
 ## Pass
 
-0. **Locate the target.** Find the verification skill to maintain: the project-local skill whose body has launch/drive sections and a feature map (usually `.agents/skills/verify-*/`). Several candidates → ask which one; none → stop and point at `/create-verification-skill` instead of inventing a target.
+0. **Locate the target.** Find the verification skill to maintain: the project-local skill whose body has launch/drive or build/checks sections and a feature map (usually `.agents/skills/verify-*/`). Several candidates → ask which one; none → stop and point at `/create-verification-skill` instead of inventing a target. Also read `docs/agents/verification.md` (if present): a suite command copied into the skill is drift, so replace it with a pointer to that file's table.
 
 1. **Index hygiene.** Read the feature map README and glob its sibling files. Fix missing, extra, duplicate, or dead entries. Lightweight; no generated inventory.
 

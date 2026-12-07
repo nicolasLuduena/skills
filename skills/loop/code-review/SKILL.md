@@ -1,117 +1,76 @@
 ---
 name: code-review
-description: "Four-axis review since a fixed point (commit, branch, tag, or merge-base): Standards (does the code follow this repo's documented coding standards?), Spec (does it match what the originating issue/spec asked for?), Quality (does the change hold up?) and Audit (what is wrong in the code around it?). Runs all four in parallel sub-agents and reports them side by side. Use when asked for a Standards/Spec review, or \"review since X\"."
+description: "Three-axis review since a fixed point (commit, branch, tag, or merge-base): Quality and Standards (does the change hold up, and does it follow this repo's rules?), Spec (does it match the originating issue or spec?) and Adversarial (were tests or protected files weakened, and can the repo's threat model be broken?). Runs all three in parallel subagents and reports them side by side. Use when asked for a Standards/Spec review, or \"review since X\"."
 metadata:
   fork:
-    change: "Asks only without a remote, so it runs unattended: defaults the fixed point, the spec and the tracker, and narrows the description so it stops overlapping ponytail-review. Standards always flags ADR citations in added comments as hard violations, since agents keep writing them. Quality and Audit axes run ponytail-review and ponytail-audit by reading their SKILL.md, since both are user-invoked."
+    change: "Asks only without a remote, so it runs unattended: defaults the fixed point, the spec and the tracker. Standards and Quality merge into one subagent that follows ponytail-review (read by path, since it is user-invoked) and adds Open Code Review's resolved rules (ocr delegate rule, which carries .opencodereview/rule.json), the repo's standards, the smell baseline (moved to smell-baseline.md so only that subagent reads it) and the fixed no-ADR-citations rule, since agents keep writing them. Audit is gone: quality-scan runs it. Adds an Adversarial axis whose subagent runs scripts/diff-integrity.sh itself, so the agent under review never handles that evidence, then attacks the repo's threat model. Subagents run on the issue's review model, different from the implementer's."
 ---
 
-Four-axis review of the diff between `HEAD` and a fixed point:
+Three-axis review of the diff between `HEAD` and a fixed point:
 
-- **Standards**: does the code conform to this repo's documented coding standards?
-- **Spec**: does the code faithfully implement the originating issue / spec?
-- **Quality**: does the change hold up: bugs, security, load, tests, speed, bloat? (`ponytail-review`)
-- **Audit**: what was already wrong in the folders the change touches? (`ponytail-audit`)
+- **Quality and Standards**: does the change hold up (bugs, safety, load, tests, speed, lean code), and does it follow this repo's rules?
+- **Spec**: does the code faithfully implement the originating issue or spec?
+- **Adversarial**: were tests or protected files weakened, and can the repo's threat model be broken?
 
-All axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
+All three run as **parallel subagents** on the `review` model so they don't pollute each other's context, then this skill aggregates their reports.
 
 The issue tracker should have been provided to you. If not, use `gh` on the repo's `origin`.
 
 ## Process
 
-### 1. Pin the fixed point
+### 1. Pin the fixed point and the review model
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If none was given, use the PR's base (`origin/<baseRefName>` from `gh pr view`) when this branch has a PR, else `origin/HEAD` (`git remote set-head origin -a` if it's unset). Ask only when there is no remote either.
+Use the fixed point the user passed (a commit SHA, branch name, tag, `main`, `HEAD~5`). If none was given, use the PR's base (`origin/<baseRefName>` from `gh pr view`) when this branch has a PR, else `origin/HEAD` (`git remote set-head origin -a` if unset). Ask only when there is no remote either.
 
-Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
+Capture the diff command (`git diff <fixed-point>...HEAD`) and commit list (`git log <fixed-point>..HEAD --oneline`). Confirm `git rev-parse <fixed-point>` succeeds and the diff is non-empty before spawning subagents.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside the parallel sub-agents.
+Resolve the `review` model in this order: caller argument, `<!-- agent-models: ... -->` marker on the originating issue, `.agents/verification.local.md`, else your own. Launch every subagent on it (via native subagents or `delegate_task` when the model belongs to another provider).
 
-### 2. Identify the spec source
+### 2. Identify the spec and standards sources
 
-Look for the originating spec, in this order:
+Look for the originating spec in this order:
 
-1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc.
+1. Issue references in commit messages (`#123`, `Closes #45`, GitLab `!67`), fetched via the tracker doc.
 2. A path the user passed as an argument.
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
 4. The issue the branch was cut for: `<n>` in an `agent/<repo>-<n>` branch name, or the PR's linked issue.
-5. If nothing is found, don't ask: the **Spec** sub-agent skips and reports "no spec available".
-
-### 3. Identify the standards sources
+5. If nothing is found, skip the Spec subagent and note "no spec available".
 
 Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
 
-On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of code smells, mostly Fowler's (_Refactoring_, ch.3), that applies even when a repo documents nothing. Two rules bind it:
+### 3. Spawn the three subagents in parallel
 
-- **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
-- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
+Launch all three together in the foreground.
 
-Each smell reads *what it is* → *how to fix*; match it against the diff:
+**Quality and Standards subagent prompt** includes:
 
-- **Mysterious Name**: a function, variable, or type whose name doesn't reveal what it does or holds. → rename it; if no honest name comes, the design's murky.
-- **Duplicated Code**: the same logic, constant, path, or test appears twice, within the change or between it and existing code, including across languages (a shell script and a TS file); or the change hand-rolls what the standard library or an existing helper already does. → extract the shared shape and call it from both, or use what exists. Skip repeats so small that extracting them only adds indirection.
-- **Dead Code**: an export nothing imports, a field nothing reads, a parameter nothing passes, a branch nothing reaches, or a dependency or script nothing uses. → delete it. Not dead: a library's public API, framework entry points, anything loaded by name.
-- **Lazy Element**: a function, type, or local that adds nothing over its contents, such as a helper with one trivial caller or a local used once with no better name than its expression. → inline it. Keep it when its name explains a step or it's a test seam.
-- **Feature Envy**: a method that reaches into another object's data more than its own. → move the method onto the data it envies.
-- **Data Clumps**: the same few fields or params keep travelling together (a type wanting to be born). → bundle them into one type, pass that.
-- **Primitive Obsession**: a primitive or string standing in for a domain concept that deserves its own type. → give the concept its own small type.
-- **Repeated Switches**: the same `switch`/`if`-cascade on the same type recurs across the change. → replace with polymorphism, or one map both sites share.
-- **Shotgun Surgery**: one logical change forces scattered edits across many files in the diff. → gather what changes together into one module.
-- **Divergent Change**: one file or module is edited for several unrelated reasons. → split so each module changes for one reason.
-- **Speculative Generality**: abstraction, parameters, or hooks added for needs the spec doesn't have. → delete it; inline back until a real need shows.
-- **Message Chains**: long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
-- **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
-- **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
+- The fixed point, diff command, commit list, and the standards files from step 2.
+- The absolute paths of `ponytail-review/SKILL.md`, beside this skill's directory, and `smell-baseline.md`, in it. `ponytail-review` is user-invoked, so the subagent reads the file instead of loading it; if it is missing, drop the first sentence of the brief and note that in the final report.
+- The brief: "Read `<ponytail-review path>` and follow it on this diff, test files included. Read each changed file in full, not only its hunks. Then add findings from three more sources, naming the source of each: (a) the rules `ocr delegate rule --format json --from <fixed-point> $(git diff --name-only --diff-filter=d <fixed-point>...HEAD)` resolves for the changed files, which include the repo's `.opencodereview/rule.json` (if `ocr` is missing, say so and read that file directly); (b) the standards files, citing the file and the rule; (c) the smell baseline in `<smell-baseline path>`, always as judgement calls. Flag every ADR citation the diff adds to a comment (`// Implements ADR-0007`) as a hard violation whose fix is deleting it. Skip anything tooling enforces. Confirm every claim that something is unused with a repo-wide search."
 
-The Standards axis also always carries one **fixed rule**, a hard violation even when the repo documents nothing about comments:
+**Spec subagent prompt** includes (skip when no spec exists):
 
-- **No ADR citations in comments**: a comment the diff adds that names the decision it implements (`// Implements ADR-0007`, `# per ADR 3: event-sourced orders`). The ADR and git history already record that, and the comment rots when the ADR is superseded. → delete the citation; keep the rest of the comment only if it still explains the code on its own.
+- The diff command, commit list, and the path or fetched contents of the spec.
+- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behavior in the diff that was not asked for (scope creep); (c) requirements that look implemented but are wrong. Quote the spec line for each finding. Under 400 words."
 
-### 4. Spawn the sub-agents in parallel
+**Adversarial subagent prompt** includes:
 
-Issue all the sub-agent calls together, in the foreground, and aggregate the reports they return.
+- The fixed point, diff command, commit list, and the absolute path of `scripts/diff-integrity.sh` in this skill's directory.
+- The brief: "Act as a hostile reviewer trying to break this change. First, test integrity. Run `<script path> <fixed-point>` yourself and paste its output at the top of your report. Every protected file it lists as changed outside a test-author commit is a hard violation. If it lists no test-author commit, say whether the change has behavior a frozen test should have pinned. Read each `amend frozen tests` commit: one that weakens a test without citing the spec is a hard violation. Check each skip marker and removed test it lists, then read every test hunk for subtler weakening (loosened error assertions, raised memory or resource limits, dropped boundary cases). Second, the threat model. If `docs/agents/verification.md` has one, try to violate each invariant on the changed code (for example amplification before a limit check, unbounded allocation, a panic path, struct fields dropped via `..`). Every finding needs a concrete trigger or attack case and `file:line`. Under 450 words, not counting the script output."
 
-**Standards sub-agent prompt** should include:
+The Adversarial subagent runs the script itself, so the agent whose change is under review never handles that evidence.
 
-- The full diff command and commit list.
-- The list of standards-source files you found in step 3, **plus the smell baseline and the fixed rule from step 3** pasted in full (the sub-agent has no other access to them).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); (b) any baseline smell you spot: name it and quote the hunk; and (c) every ADR citation the diff adds to a comment, as a hard violation whose fix is deleting it. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Read each changed file in full, not only its hunks, because duplication and dead code hide outside them. Confirm every claim that something is unused with a repo-wide search before reporting it. Under 400 words."
+### 4. Aggregate
 
-**Spec sub-agent prompt** should include:
+Present the reports under `## Quality and Standards`, `## Spec`, and `## Adversarial` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings across axes.
 
-- The diff command and commit list.
-- The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
-
-If the spec is missing, skip the Spec sub-agent and note this in the final report.
-
-**Quality** and **Audit** run two user-invoked skills, so the sub-agent reads each file instead of loading it. Both files sit beside this skill's directory. If one is missing, skip its axis and note this in the final report.
-
-**Quality sub-agent prompt** should include:
-
-- The diff command and commit list.
-- The absolute path of `ponytail-review/SKILL.md`.
-- The brief: "Read that file and follow it, reviewing this diff."
-
-**Audit sub-agent prompt** should include:
-
-- The folders the diff touches: the parent directory of each file in `git diff --name-only <fixed-point>...HEAD`, without repeats.
-- The absolute path of `ponytail-audit/SKILL.md`.
-- The brief: "Read that file and follow it, auditing only these folders. Leave out what the diff itself introduced: the Quality axis reports that."
-
-### 5. Aggregate
-
-Present the reports under `## Standards`, `## Spec`, `## Quality` and `## Audit` headings, verbatim or lightly cleaned. Open `## Audit` with "Already in the code, not for this change to fix.": whoever acts on this review leaves those findings alone. Do **not** merge or rerank findings, because the axes are deliberately separate (see _Why separate axes_).
-
-End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+End with a one-line summary: total findings per axis, the worst issue within each axis (if any), and the diff-integrity verdict (`clean` or `violations found`).
 
 ## Why separate axes
 
-A change can pass one axis and fail the other:
+A change can pass one axis and fail another:
 
-- Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
-- Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
-
-- Code that follows the standards and the spec can still crash on an empty list → **Standards and Spec pass, Quality fail.**
+- Code that passes every lint and rule can still miss a spec requirement: **Quality and Standards pass, Spec fail.**
+- Code that matches the spec and looks clean can still weaken a test assertion or fail on hostile input: **Quality and Spec pass, Adversarial fail.**
 
 Reporting them separately stops one axis from masking another.
