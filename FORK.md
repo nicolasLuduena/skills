@@ -62,6 +62,7 @@ Planned, not yet written: the merge-conflict flow.
 
 | Skill | Job |
 | --- | --- |
+| [`implement-loop`](skills/hand/implement-loop/SKILL.md) | Agrees a batch of `ready-for-agent` tickets with me, then starts `implement` on each in its own thread and worktree, on the ticket's `implement` model, a few at a time. A ticket with one open blocker stacks on that blocker's PR branch. |
 | [`manual-pr-review`](skills/hand/manual-pr-review/SKILL.md) | The human reviewer's. Reads the PR and its sources, gives an ELI5 and a before/after walkthrough, a leaf-to-complex reading order with per-stop questions, findings that are reproduced and cited, and the in/out boundary. Understands and judges a change; a compliance verdict is `loop/code-review`'s job. |
 | [`vertical-slicing`](skills/hand/vertical-slicing/SKILL.md) | Shared reference for `to-spec` and `to-tickets`. Each ticket is a vertical slice, and every definition (function, constant, class, type, column, endpoint) lands in the ticket that first uses it, because a human reviews each PR alone. Names the one allowed horizontal cut and how to mark it. |
 

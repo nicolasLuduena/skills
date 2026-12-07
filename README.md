@@ -4,7 +4,7 @@ The skills my agents and I run on. A frozen fork of
 [mattpocock/skills](https://github.com/mattpocock/skills) plus two of
 [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s, two of
 [ponytail](https://github.com/DietrichGebert/ponytail)'s, [improve](https://github.com/shadcn/improve) from shadcn,
-[humanizer](https://github.com/blader/humanizer) from blader and six of our own; `FORK.md` says what was taken from where and what was changed.
+[humanizer](https://github.com/blader/humanizer) from blader and seven of our own; `FORK.md` says what was taken from where and what was changed.
 
 ## Layout
 
@@ -26,7 +26,9 @@ codex's invocation policy.
 ![State machine of a ticket, from triage to a draft PR](docs/ticket-states.png)
 
 Blue is a triage label, green a phase of `implement`, yellow waits on me, red
-stops.
+stops. `/implement-loop` agrees a batch of `ready-for-agent` tickets with me and
+starts `implement` on each, stacking a ticket on its blocker's PR when it has
+only one open.
 
 The agent running `implement` coordinates. It hands three phases to subagents,
 each on the model the ticket's `agent-models` marker names:
