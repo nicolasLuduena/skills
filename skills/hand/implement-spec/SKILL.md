@@ -32,7 +32,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
    - Second, an **implementer subagent** (on the ticket's `implement` model) starting on top of that freeze commit. It:
      - confirms its worktree is based on the freeze commit, or on the integration branch when nothing was frozen, before starting, and builds to the names the frozen tests and that commit's message use;
      - never changes or deletes a protected path or `docs/agents/verification.md`, and puts its own tests in new files (if a frozen test conflicts with the spec, it sends the spec citation back to the original test-author subagent, or a fresh one if resuming is unavailable, for at most one round; the test-author rejects the claim or amends the test in a `test(<id>): amend frozen tests` commit whose message cites the spec; unresolved conflicts stop as blocked, and amended tests are noted for the PR body);
-     - calls the Skill tool with `tdd` for inner unit tests while turning the frozen tests green, respecting `.opencodereview/rule.json` and `docs/agents/verification.md`;
+     - calls the Skill tool with `tdd` for inner unit tests while turning the frozen tests green, respecting `docs/agents/verification.md`;
      - merges the integration branch tip into its own branch before reporting done.
 
 5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**, which keeps both sides' entries when `## Protected paths` conflicts.

@@ -10,7 +10,7 @@ Only a test-author commit (`test(<id>): freeze acceptance tests` or `test(<id>):
 
 ## Threat model and adversarial checks
 
-Read by the Adversarial subagent in `code-review`. Path-scoped code rules live in `.opencodereview/rule.json`.
+Read by the Adversarial subagent in `code-review`.
 
 - `<invariant-1>` (for example, check size and depth limits before decoding or allocating from untrusted bytes)
 - `<invariant-2>` (for example, match upstream structs and enums exhaustively instead of dropping fields with `..`)

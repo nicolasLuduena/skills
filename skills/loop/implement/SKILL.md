@@ -27,7 +27,7 @@ Before writing product code, launch an isolated test-author subagent on the `tes
 
 ## Build
 
-Call the Skill tool with "tdd" for inner unit and behavior tests while building code to turn the frozen tests green. Respect any domain guardrails in `.opencodereview/rule.json` and `docs/agents/verification.md`.
+Call the Skill tool with "tdd" for inner unit and behavior tests while building code to turn the frozen tests green. Respect any domain guardrails in `docs/agents/verification.md`.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
