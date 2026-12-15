@@ -13,7 +13,7 @@ The default visual style for an HTML visual artifact, explainer, tutorial, guide
 
 1. Start from [`templates/paper.html`](templates/paper.html). Keep the design tokens (`--paper`, `--ink`, `--red`, `--desk`) and classes (`.page`, `.title`, `.accent`, `.cols`, `.wide`, `.lede`, `h2 .num`, `.rule`, booktabs `table`, `.formula`, `.pair`, `figure`, `.foot`). Drop components the content does not need.
 2. Put prose and column-width figures in `.cols` (two equal columns with a hairline gutter rule on wide viewports, collapsing to one column below 720px). Put wide diagrams, large tables, or interactive widgets in `.wide` so they span the full sheet.
-3. Keep the artifact in one flowing HTML file. Load EB Garamond from Google Fonts with Palatino and Georgia fallbacks, and inline any SVGs or scripts. Height flows naturally; the `@media print` block handles printing if needed.
+3. Keep a standalone artifact in one flowing HTML file. Load EB Garamond from Google Fonts, with Palatino and Georgia as fallbacks, and inline its SVGs and scripts. A `teach` lesson links shared pieces from `./assets/` (the stylesheet, a quiz, a simulator) instead of pasting them into every lesson. Height flows naturally; the `@media print` block handles printing if needed.
 4. Done when the page renders cleanly as one centered, flowing sheet in the offprint palette and type, responsive on narrow panes, with every component matching the rules below.
 
 A chat reply, an issue, a dashboard, or a page that already names its own layout stays in that format.

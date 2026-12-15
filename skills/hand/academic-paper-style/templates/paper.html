@@ -286,6 +286,8 @@
       line-height: 1;
     }
 
+    figure svg.diagram-narrow { display: none; }
+
     @media (max-width: 720px) {
       .cols {
         grid-template-columns: 1fr;
@@ -293,6 +295,9 @@
       }
 
       .cols::before { display: none; }
+
+      figure svg.diagram-wide { display: none; }
+      figure svg.diagram-narrow { display: block; }
     }
 
     @media print {
@@ -341,12 +346,13 @@
 
       <p class="formula">gap = r<sub>A</sub> − r<sub>B</sub></p>
       <p class="formula box">se<sup>2</sup> = p<sub>A</sub>(1 − p<sub>A</sub>)/n<sub>A</sub> + p<sub>B</sub>(1 − p<sub>B</sub>)/n<sub>B</sub></p>
+      <p>Here <em>p</em> is the rate <em>r</em>, wins divided by tries, and <em>n</em> is the number of tries. <em>se</em> is the standard error of the gap.</p>
     </div>
 
     <div class="col">
       <h2><span class="num">02</span><span class="name">Compare counts, then noise</span></h2>
 
-      <p>North converts 40 of 200 visits; South converts 30 of 200. The <strong>gap</strong> is 0.05, and two standard errors is 0.076, so the gap still sits inside the noise band.</p>
+      <p>North is <em>p</em> = 0.20 and <em>n</em> = 200, from 40 wins. South is <em>p</em> = 0.15 and <em>n</em> = 200, from 30 wins. Then se<sup>2</sup> = 0.00080 + 0.00064 = 0.00144, so se is about 0.038 and two standard errors is about 0.076. The <strong>gap</strong> of 0.05 still sits inside that band.</p>
 
       <figure>
         <table>
@@ -392,7 +398,7 @@
 
     <div class="wide">
       <figure>
-        <svg viewBox="0 0 680 96" role="img" aria-label="Number line from 0 to 0.12 with a hatched band up to 0.076 and a red mark at 0.05">
+        <svg class="diagram-wide" viewBox="0 0 680 96" role="img" aria-label="Number line from 0 to 0.12 with a hatched band up to 0.076 and a red mark at 0.05">
           <defs>
             <pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(40)">
               <line x1="0" y1="0" x2="0" y2="5" stroke="#1c1915" stroke-width="0.7"/>
@@ -412,6 +418,28 @@
             <text x="24" y="81">0</text>
             <text x="340" y="81">0.06</text>
             <text x="656" y="81">0.12</text>
+          </g>
+        </svg>
+        <svg class="diagram-narrow" viewBox="0 0 320 112" role="img" aria-label="Number line from 0 to 0.12 with a hatched band up to 0.076 and a red mark at 0.05">
+          <defs>
+            <pattern id="hatch-narrow" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(40)">
+              <line x1="0" y1="0" x2="0" y2="5" stroke="#1c1915" stroke-width="0.8"/>
+            </pattern>
+          </defs>
+          <text class="mark" x="136" y="18" text-anchor="middle" font-style="italic" font-size="16">gap 0.05</text>
+          <text x="198" y="38" text-anchor="middle" font-style="italic" font-size="14">2 se = 0.076</text>
+          <polygon points="136,50 128,36 144,36" fill="#a32727"/>
+          <rect x="16" y="52" width="182" height="16" fill="url(#hatch-narrow)" stroke="#1c1915" stroke-width="0.9"/>
+          <line x1="16" y1="60" x2="304" y2="60" stroke="#1c1915" stroke-width="1.2"/>
+          <g stroke="#1c1915" stroke-width="1">
+            <line x1="16" y1="60" x2="16" y2="70"/>
+            <line x1="160" y1="60" x2="160" y2="70"/>
+            <line x1="304" y1="60" x2="304" y2="70"/>
+          </g>
+          <g font-size="16" text-anchor="middle">
+            <text x="16" y="96">0</text>
+            <text x="160" y="96">0.06</text>
+            <text x="304" y="96">0.12</text>
           </g>
         </svg>
         <figcaption>Illustrative example. Wide figures, tables, or interactive widgets live in <code>.wide</code>.</figcaption>
