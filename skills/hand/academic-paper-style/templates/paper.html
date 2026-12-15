@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>How to Compare Rates in a Small Sample</title>
+  <!--
+    Specimen for academic-paper-style.
+    Replace the words. Keep the classes.
+    One .page is one US Letter sheet.
+    Fonts live in fonts/ (EB Garamond, SIL Open Font License). See fonts/OFL.txt.
+  -->
+  <style>
+    @font-face {
+      font-family: "EB Garamond";
+      src: url("fonts/EBGaramond.woff2") format("woff2");
+      font-weight: 400 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "EB Garamond";
+      src: url("fonts/EBGaramond-Italic.woff2") format("woff2");
+      font-weight: 400 800;
+      font-style: italic;
+      font-display: swap;
+    }
+
+    :root {
+      --paper: #f7f5f0;
+      --ink: #1c1915;
+      --red: #a32727;
+      --desk: #d8d3ca;
+    }
+
+    * { box-sizing: border-box; }
+
+    @page {
+      size: letter;
+      margin: 0;
+    }
+
+    html { -webkit-font-smoothing: antialiased; }
+
+    body {
+      margin: 0;
+      padding: 32px 16px 48px;
+      background: var(--desk);
+      color: var(--ink);
+    }
+
+    .page {
+      width: 8.5in;
+      height: 11in;
+      margin: 0 auto 28px;
+      padding: 0.46in 0.58in 0.4in;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "EB Garamond", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      font-size: 11pt;
+      font-weight: 450;
+      line-height: 1.48;
+      font-variant-numeric: lining-nums;
+      font-feature-settings: "kern" 1, "liga" 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow:
+        0 1px 2px rgba(40, 32, 20, 0.16),
+        0 14px 36px rgba(40, 32, 20, 0.12);
+    }
+
+    .page:last-child { margin-bottom: 0; }
+
+    .title {
+      border-top: 0.75pt solid var(--ink);
+      border-bottom: 0.75pt solid var(--ink);
+      text-align: center;
+      padding: 0.32em 0.15em 0.28em;
+      margin: 0 0 0.7em;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: 33pt;
+      line-height: 1.02;
+      font-style: normal;
+    }
+
+    .title .line { display: block; }
+
+    .title .accent {
+      font-style: italic;
+      font-weight: 500;
+      color: var(--red);
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 0.36in;
+      position: relative;
+      align-items: stretch;
+    }
+
+    .cols::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 0.6px;
+      background: var(--ink);
+      transform: translateX(-50%);
+    }
+
+    .col {
+      text-align: justify;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+      hyphenate-limit-chars: 7 4 3;
+    }
+
+    p { margin: 0 0 0.58em; }
+
+    .lede::first-letter {
+      font-weight: 500;
+      font-size: 3.5em;
+      float: left;
+      line-height: 0.75;
+      padding: 0.05em 0.06em 0 0;
+    }
+
+    h2 {
+      font-size: 1.04em;
+      font-weight: 500;
+      line-height: 1.2;
+      margin: 0.85em 0 0.26em;
+      text-align: left;
+      hyphens: manual;
+    }
+
+    h2:first-child { margin-top: 0.02em; }
+
+    h2 .num {
+      font-style: italic;
+      color: var(--red);
+      font-weight: 500;
+      margin-right: 0.34em;
+    }
+
+    h2 .name {
+      font-variant-caps: all-small-caps;
+      letter-spacing: 0.055em;
+      font-weight: 500;
+    }
+
+    strong { font-weight: 650; }
+
+    .rule {
+      border-top: 0.6px solid var(--ink);
+      border-bottom: 0.6px solid var(--ink);
+      margin: 0.7em 0 0.75em;
+      padding: 0.36em 0.4em 0.42em;
+      text-align: center;
+    }
+
+    .rule .kicker {
+      margin: 0 0 0.2em -0.26em;
+      color: var(--red);
+      font-variant-caps: all-small-caps;
+      letter-spacing: 0.26em;
+      font-size: 0.68em;
+      font-weight: 550;
+      font-style: normal;
+      line-height: 1;
+    }
+
+    .rule p:last-child {
+      margin: 0;
+      font-style: italic;
+      font-weight: 640;
+      text-align: center;
+      line-height: 1.32;
+      hyphens: manual;
+    }
+
+    figure { margin: 0.45em 0 0.65em; }
+
+    figure svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    svg text {
+      font-family: "EB Garamond", Palatino, "Palatino Linotype", Georgia, serif;
+      fill: var(--ink);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    figcaption {
+      text-align: center;
+      font-style: italic;
+      font-size: 0.88em;
+      line-height: 1.3;
+      margin: 0.22em 0 0;
+    }
+
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.42em;
+      margin: 0.1em 0 0.6em;
+    }
+
+    .pair p {
+      margin: 0;
+      border: 0.7px solid var(--ink);
+      padding: 0.36em 0.32em 0.4em;
+      text-align: center;
+      font-size: 0.86em;
+      line-height: 1.28;
+      hyphens: manual;
+    }
+
+    .pair p:last-child { border-style: dashed; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94em;
+      line-height: 1.28;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    thead th {
+      font-weight: 500;
+      font-variant-caps: all-small-caps;
+      letter-spacing: 0.07em;
+      font-size: 0.82em;
+      text-align: right;
+      border-top: 0.9px solid var(--ink);
+      border-bottom: 0.45px solid var(--ink);
+      padding: 0.26em 0.3em 0.2em;
+    }
+
+    thead th:first-child,
+    tbody td:first-child { text-align: left; }
+
+    tbody td {
+      padding: 0.14em 0.3em;
+      text-align: right;
+    }
+
+    tbody tr:last-child td {
+      font-weight: 650;
+      border-top: 0.4px solid var(--ink);
+      border-bottom: 0.9px solid var(--ink);
+      padding-top: 0.2em;
+      padding-bottom: 0.22em;
+    }
+
+    .formula {
+      text-align: center;
+      font-style: italic;
+      margin: 0.4em 0;
+      hyphens: manual;
+      line-height: 1.35;
+    }
+
+    .formula.box {
+      border: 0.75px solid var(--ink);
+      display: table;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 0.3em 0.5em 0.34em;
+      font-size: 0.94em;
+    }
+
+    sub, sup {
+      font-size: 0.7em;
+      line-height: 0;
+    }
+
+    .running {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1.2em;
+      margin: 0 0 0.62em;
+      font-size: 8pt;
+      line-height: 1;
+    }
+
+    .running .work {
+      font-variant-caps: all-small-caps;
+      letter-spacing: 0.16em;
+      font-weight: 500;
+    }
+
+    .running .who {
+      font-weight: 450;
+      white-space: nowrap;
+    }
+
+    .foot {
+      position: absolute;
+      right: 0.58in;
+      bottom: 0.26in;
+      margin: 0;
+      font-size: 9pt;
+      line-height: 1;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: white;
+      }
+
+      .page {
+        margin: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<article class="page">
+  <header class="title">
+    <h1>
+      <span class="line">How to Compare</span>
+      <span class="line accent">Rates</span>
+      <span class="line">in a Small Sample</span>
+    </h1>
+  </header>
+
+  <div class="cols">
+    <div class="col">
+      <p class="lede">Seven wins in ten tries is 70 percent. Write it as 7 and 10, because the percent alone throws away the sample. Ten tries is a short record. The next ten can land far from seven, and one lucky week is a thin basis for a change.</p>
+
+      <p>Comparing two rates is three steps. Start from the counts. Take out the part both sides share. Then ask whether the gap that remains is larger than the noise. The numbers below are small enough to recompute by hand.</p>
+
+      <h2><span class="num">01</span><span class="name">A rate is a count</span></h2>
+
+      <p>A <strong>rate</strong> is the wins divided by the tries. Keep both numbers on the page. “70 percent” is harder to check than “7 of 10”.</p>
+
+      <figure>
+        <svg viewBox="0 0 340 86" role="img" aria-label="A number line from 0 to 100 with a mark at 70 percent">
+          <text x="232" y="16" text-anchor="middle" fill="#a32727" font-style="italic" font-size="13">7 of 10 = 70%</text>
+          <polygon points="232,44 225.5,32 238.5,32" fill="#a32727"/>
+          <line x1="14" y1="48" x2="326" y2="48" stroke="#1c1915" stroke-width="1"/>
+          <g stroke="#1c1915" stroke-width="0.8">
+            <line x1="14" y1="48" x2="14" y2="56"/>
+            <line x1="170" y1="48" x2="170" y2="56"/>
+            <line x1="326" y1="48" x2="326" y2="56"/>
+          </g>
+          <g font-size="11" text-anchor="middle">
+            <text x="14" y="72">0</text>
+            <text x="170" y="72">50</text>
+            <text x="326" y="72">100</text>
+          </g>
+        </svg>
+        <figcaption>Illustrative example</figcaption>
+      </figure>
+
+      <div class="pair">
+        <p><em>Counted.</em> 7 wins in 10 tries.</p>
+        <p><em>Still open.</em> The next try counts as one.</p>
+      </div>
+
+      <p>Read the marker as a share of the line from 0 to 100. A rate of 70 percent sits well to the right of the middle, and it still rests on only ten tries.</p>
+
+      <p>One extra win moves the rate from 7 of 10 to 8 of 10, which is 70 percent to 80. On the line those two marks sit close. In the counts they do not. Write the counts beside the marker every time you plot one.</p>
+
+      <p>A rate with a large denominator moves less. 70 wins in 100 tries is the same 70 percent, and one extra win moves it by a single point. The line looks the same. The sample does not. The denominator is the part worth reading twice.</p>
+    </div>
+
+    <div class="col">
+      <h2><span class="num">02</span><span class="name">Take out the common count</span></h2>
+
+      <p>Two shops can share a floor. North converts 40 of 200 visits. South converts 30 of 200. Both already include the same 200 visits, so the raw win counts mix size into the comparison.</p>
+
+      <p><strong>Common count</strong> is the part both rates already include. Subtract it, and what remains is the <strong>gap</strong>.</p>
+
+      <p class="formula">gap = r<sub>A</sub> − r<sub>B</sub></p>
+      <p class="formula">0.20 − 0.15 = 0.05</p>
+
+      <figure>
+        <table>
+          <thead>
+            <tr>
+              <th>Shop</th>
+              <th>Visits</th>
+              <th>Wins</th>
+              <th>Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>North</td>
+              <td>200</td>
+              <td>40</td>
+              <td>0.200</td>
+            </tr>
+            <tr>
+              <td>South</td>
+              <td>200</td>
+              <td>30</td>
+              <td>0.150</td>
+            </tr>
+            <tr>
+              <td>Combined</td>
+              <td>400</td>
+              <td>70</td>
+              <td>0.175</td>
+            </tr>
+          </tbody>
+        </table>
+        <figcaption>Illustrative example</figcaption>
+      </figure>
+
+      <p>North has 10 more wins out of the same 200 visits. That is 5 extra wins per 100 tries. The combined row sums the counts: 70/400 is 0.175, which sits between the two rates.</p>
+
+      <aside class="rule">
+        <p class="kicker">Rule</p>
+        <p>Write both counts before you write either percentage. If you cannot name both denominators, you do not have a comparison yet.</p>
+      </aside>
+
+      <p>The same gap can mean a different thing when the floors differ. Give South 400 visits and 60 wins. The rate is still 0.15, and the gap in rates is still 0.05. The win counts are now 40 and 60, and the shops no longer share a floor. The comparison is the two rates, and only because both denominators, 200 and 400, are written down.</p>
+    </div>
+  </div>
+
+  <p class="foot">Author</p>
+</article>
+
+<article class="page">
+  <p class="running">
+    <span class="work">How to Compare Rates in a Small Sample</span>
+    <span class="who">Author</span>
+  </p>
+
+  <div class="cols">
+    <div class="col">
+      <h2><span class="num">03</span><span class="name">How wide the noise is</span></h2>
+
+      <p>A gap of 0.05 can be luck. The noise on a gap is wider than the noise on one rate, because both counts move. Add the two variances, then take the square root. That width is the <strong>standard error</strong>.</p>
+
+      <p class="formula box">se<sup>2</sup> = p<sub>A</sub>(1 − p<sub>A</sub>)/n<sub>A</sub> + p<sub>B</sub>(1 − p<sub>B</sub>)/n<sub>B</sub></p>
+
+      <p>North contributes 0.20 × 0.80 / 200 = 0.00080. South contributes 0.15 × 0.85 / 200 = 0.00064. The sum is 0.00144, and its square root is about 0.038. Twice that is about 0.076. The gap of 0.05 sits inside the band.</p>
+
+      <figure>
+        <svg viewBox="0 0 340 96" role="img" aria-label="A number line from 0 to 0.12. A hatched band covers two standard errors, 0.076. A red mark sits at the gap, 0.05.">
+          <defs>
+            <pattern id="hatch-band" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(40)">
+              <line x1="0" y1="0" x2="0" y2="5" stroke="#1c1915" stroke-width="0.7"/>
+            </pattern>
+          </defs>
+          <text x="145" y="15" text-anchor="middle" fill="#a32727" font-style="italic" font-size="13">gap 0.05</text>
+          <text x="214" y="32" text-anchor="end" font-style="italic" font-size="11">two standard errors</text>
+          <polygon points="145,46 138.5,34 151.5,34" fill="#a32727"/>
+          <rect x="18" y="48" width="196" height="14" fill="url(#hatch-band)" stroke="#1c1915" stroke-width="0.7"/>
+          <line x1="18" y1="55" x2="322" y2="55" stroke="#1c1915" stroke-width="1"/>
+          <g stroke="#1c1915" stroke-width="0.8">
+            <line x1="18" y1="55" x2="18" y2="63"/>
+            <line x1="170" y1="55" x2="170" y2="63"/>
+            <line x1="322" y1="55" x2="322" y2="63"/>
+          </g>
+          <g font-size="11" text-anchor="middle">
+            <text x="18" y="80">0</text>
+            <text x="170" y="80">0.06</text>
+            <text x="322" y="80">0.12</text>
+          </g>
+        </svg>
+        <figcaption>Illustrative example</figcaption>
+      </figure>
+
+      <aside class="rule">
+        <p class="kicker">Rule</p>
+        <p>Trust a gap that clears two standard errors. When the gap falls short, collect more tries and keep both rates on the page.</p>
+      </aside>
+
+      <p>A gap that would clear this band is larger. At two standard errors of 0.076, North needs a rate near 0.23 against South's 0.15: about 46 wins in 200 visits. That is 16 more wins than South's 30, from the same 200 visits. These shops, at 40 and 30, are short of that.</p>
+
+      <p>Check the square. 0.038 × 0.038 = 0.001444, next to the sum 0.00144. The rounding sits in the last digit. If your recomputation lands there, the band is the right width.</p>
+
+      <p>Read the figure as a test. The hatched band is the noise. The red mark is the gap. A mark inside the band is a lead. A mark past the right end of the band is a result you can carry forward.</p>
+    </div>
+
+    <div class="col">
+      <h2><span class="num">04</span><span class="name">How many tries you need</span></h2>
+
+      <p>The tries you need grow fast as the gap shrinks. For rates near one in five, this planning line clears about two standard errors. The 1.2 is a round stand-in. Recompute it when a rate sits near zero or near one.</p>
+
+      <p class="formula">n = (1.2 / gap)<sup>2</sup></p>
+
+      <p>A gap of 0.10 needs 144 tries a side. A gap of 0.05 needs 576. A gap of 0.02 needs 3,600. The shops above have 200, short of 576, which matches the standard-error check.</p>
+
+      <figure>
+        <svg viewBox="0 0 340 118" role="img" aria-label="Bars of tries needed: 144, 576, and 3,600. The longest bar is hatched.">
+          <defs>
+            <pattern id="hatch-bar" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(40)">
+              <line x1="0" y1="0" x2="0" y2="5" stroke="#1c1915" stroke-width="0.7"/>
+            </pattern>
+          </defs>
+          <g font-size="12" text-anchor="end">
+            <text x="42" y="24">0.10</text>
+            <text x="42" y="60">0.05</text>
+            <text x="42" y="96">0.02</text>
+          </g>
+          <rect x="50" y="10" width="9" height="18" fill="none" stroke="#1c1915" stroke-width="0.9"/>
+          <rect x="50" y="46" width="37" height="18" fill="none" stroke="#1c1915" stroke-width="0.9"/>
+          <rect x="50" y="82" width="210" height="18" fill="url(#hatch-bar)" stroke="#1c1915" stroke-width="0.9"/>
+          <g font-size="12">
+            <text x="64" y="24">144</text>
+            <text x="92" y="60">576</text>
+            <text x="266" y="96" fill="#a32727" font-style="italic">3,600</text>
+          </g>
+        </svg>
+        <figcaption>Illustrative example. Computed from n = (1.2 / gap)<sup>2</sup>.</figcaption>
+      </figure>
+
+      <p>The bars are that planning line, drawn to scale. A gap of 0.10 is a short job, 144 tries. A gap of 0.02 is a different project, 3,600 tries. The hatched bar is there so the small gap is the one you see. Most of the work hides in the small gaps.</p>
+
+      <p>576 tries a side is 1,152 visits for a gap of 0.05. The two shops have 400 visits between them, about a third of the planning line. Keep the 0.05 gap on the page, and count again before you treat it as settled.</p>
+
+      <p>Write the two counts, the gap, and the standard error on one line, with the date. A month later the line says which gaps survived new tries.</p>
+
+      <aside class="rule">
+        <p class="kicker">Rule</p>
+        <p>Size the sample from the gap you care about. A gap of 0.05 at these rates wants about 576 tries a side.</p>
+      </aside>
+    </div>
+  </div>
+</article>
+
+</body>
+</html>
