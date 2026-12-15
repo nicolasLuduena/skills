@@ -17,9 +17,9 @@ The skills my agents and I run on. A frozen fork of
   skill, the thing `implement` drives. Its Evidence ends up in the PR body.
 - `skills/hand/`: skills I invoke myself. `setup-matt-pocock-skills` is the
   one-time setup a Repo needs before `loop/` and `hand/` can read its tracker
-  and verification config. `academic-paper-style` is the default page for a
-  tutorial, an explainer, an informational report, or a printable HTML page,
-  PDF, or doc: a two-column journal offprint. The manner was inspired by
+  and verification config. `academic-paper-style` is the default visual style
+  for HTML visual artifacts, explainers, tutorials, guides, and reports: a
+  flowing two-column journal offprint. The manner was inspired by
   [@jasperbellx](https://x.com/jasperbellx)'s guide "How to Use Statistics to
   Win on Prediction Markets"; the template uses placeholder words, not that guide.
 
