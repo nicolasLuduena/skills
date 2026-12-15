@@ -31,11 +31,11 @@ codex's invocation policy.
 
 ![State machine of a ticket, from triage to a draft PR](docs/ticket-states.png)
 
-Blue is a triage label, green a phase of `implement`, yellow waits on me, red
-stops. `/implement-loop` agrees a batch of `ready-for-agent` tickets with me,
-runs `implement` on each, then runs an independent `code-review` loop (up to
-5 rounds) before marking the PR ready (when `pr-after-review: ready`) and
-starting any ticket stacked on it.
+Blue is a triage label, green a phase of `implement`, orange the independent
+`code-review` thread, yellow waits on me, red stops. `/implement-loop` agrees a
+batch of `ready-for-agent` tickets with me, runs `implement` on each, then runs
+an independent `code-review` loop (up to 5 rounds) before marking the PR ready
+(when `pr-after-review: ready`) and starting any ticket stacked on it.
 
 The agent running `implement` coordinates Freeze tests and Build (on the models
 the ticket's `agent-models` marker names), while `code-review` runs its three
