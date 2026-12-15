@@ -1,6 +1,6 @@
 # Verification
 
-Per-repo verification policy read by `implement`, `implement-spec`, `code-review`, and `verify-*` skills. Machine-specific bindings (remote hosts and default agent models) live in gitignored `.agents/verification.local.md`; a worktree lacks it, so read it from the main checkout (the first path in `git worktree list`).
+Per-repo verification policy read by `implement`, `implement-spec`, `implement-loop`, `code-review`, and `verify-*` skills. Machine-specific bindings (remote hosts and default agent models) live in gitignored `.agents/verification.local.md`; a worktree lacks it, so read it from the main checkout (the first path in `git worktree list`).
 
 ## Protected paths
 
@@ -24,3 +24,9 @@ The one place suite commands live: `verify-<app>` points here and never copies t
 | --- | --- | --- |
 | `<fast-suite>` | `<command>` | `local` |
 | `<heavy-suite>` | `<command>` | `local` / `ci` / `remote` |
+
+## PR state after review
+
+Read by `implement-loop` once the independent `code-review` loop finishes clean.
+
+- `pr-after-review`: `draft` | `ready` (default: `draft`)

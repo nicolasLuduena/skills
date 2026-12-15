@@ -4,7 +4,7 @@ description: "Configure this repo for the engineering skills: set up its issue t
 disable-model-invocation: true
 metadata:
   fork:
-    change: "Adds Section D (Verification, guardrails, and execution tiers): explores existing fixtures, tests, and CI workflows first, then writes committed docs/agents/verification.md plus gitignored .agents/verification.local.md for default agent models and optional remote execution targets."
+    change: "Adds Section D (Verification, guardrails, and execution tiers): explores existing fixtures, tests, and CI workflows first, then writes committed docs/agents/verification.md (including pr-after-review: draft or ready) plus gitignored .agents/verification.local.md for default agent models and optional remote execution targets."
 ---
 
 # Setup Matt Pocock's Skills
@@ -71,7 +71,8 @@ Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSS
 1. **Protected paths**: put the fixture, vector, and snapshot directories exploration found into the draft without asking. Test-author subagents add the tests and fixtures they create later.
 2. **Domain guardrails (threat model)**: propose starter adversarial invariants matched to the repo type (for example, pre-decode size limits, untrusted allocation checks, panic paths, and exhaustive struct matching without `..` for parsers/decoders; auth and tenant scoping for APIs; or a minimal default). Ask to confirm or adjust.
 3. **Suite execution tiers**: list the test suites, features, and heavy checks discovered in the repo and CI (unit tests, property tests, fuzzing, mutation testing, feature-matrix builds, e2e). Ask which sets should run **locally**, in **CI**, or on an **external machine (`remote`)** during development.
-4. **Local bindings (gitignored `.agents/verification.local.md`)**: ask for the default `implement`, `review` (different from `implement`), and optional `test` models for the `<!-- agent-models: ... -->` issue marker. Only if any suite was set to `remote`, ask how to reach the external machine (for example, a linked T3 environment hint or SSH command). Never commit personal machine details or environment IDs into tracked files.
+4. **PR state after review**: ask whether `implement-loop` should leave a PR as `draft` (recommended, for final human review) or mark it `ready` once the independent `code-review` loop finishes clean. Record as `pr-after-review` in `docs/agents/verification.md`.
+5. **Local bindings (gitignored `.agents/verification.local.md`)**: ask for the default `implement`, `review` (different from `implement`), and optional `test` models for the `<!-- agent-models: ... -->` issue marker. Only if any suite was set to `remote`, ask how to reach the external machine (for example, a linked T3 environment hint or SSH command). Never commit personal machine details or environment IDs into tracked files.
 
 ### 3. Confirm and edit
 
