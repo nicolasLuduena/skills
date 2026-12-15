@@ -48,7 +48,7 @@ Fluency can give the user an illusory sense of mastery, but storage strength is 
 
 A lesson is the main thing you produce: the unit in which knowledge and skills reach the user. Each lesson is one self-contained HTML file, saved to `./lessons/` and titled `0001-<dash-case-name>.html` where the number increments each time.
 
-A lesson should be a page the user can print and come back to. Call the Skill tool with "academic-paper-style" and build the HTML from its template.
+A lesson should be a page the user can print and come back to. Call the Skill tool with "academic-paper-style" and build the HTML from its template. The lesson stays one file: embed that skill's two EB Garamond files as data URIs. A reference page does the same.
 
 The lesson should be short, and completable very quickly. Learners' working memory is very small, and we need to stay within it. But each lesson should give the user a single tangible win that they can build on. It should be directly tied to the mission, and should be in the user's zone of proximal development.
 

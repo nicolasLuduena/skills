@@ -11,7 +11,7 @@ The default page for a tutorial, an explainer, an informational report, or a pri
 
 ## Make the page
 
-1. Copy the specimen and the `fonts/` folder beside it. Keep these classes: `.page`, `.title`, `.accent`, `.lede`, `h2 .num`, `.rule`, the booktabs `table`, `.formula`, `figure`, `.running`, `.foot`.
+1. Copy the specimen and the `fonts/` folder beside it. A single file, such as a `teach` lesson, embeds `fonts/EBGaramond.woff2` and `fonts/EBGaramond-Italic.woff2` as data URIs instead of a sibling folder. Keep these classes: `.page`, `.title`, `.accent`, `.lede`, `h2 .num`, `.rule`, the booktabs `table`, `.formula`, `figure`, `.running`, `.foot`.
 2. Replace the words. One word of the title goes in `.accent`. The author's name goes in `.running` and `.foot`.
 3. Fill each column by hand. A `.page` is one US Letter sheet. Start a new `.page`, with `.running`, when a column would pass the foot of the sheet.
 4. Print to PDF with background graphics on. The specimen sets `@page` to US Letter with zero margin, and each `.page` is `8.5in` by `11in`, so the margin lives inside the sheet. Done when each `.page` is one sheet, the type is EB Garamond or Palatino or Georgia, and every class from step 1 is still in the file.

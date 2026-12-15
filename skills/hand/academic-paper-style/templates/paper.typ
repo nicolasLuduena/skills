@@ -27,7 +27,20 @@
 #let red = rgb("#a32727")
 #let paper = rgb("#f7f5f0")
 
-#set page(fill: paper)
+#set page(
+  fill: paper,
+  foreground: context {
+    let pg = counter(page).get().first()
+    // Page 1 starts the rule under the title. Later pages start under the running header.
+    let top-skip = if pg == 1 { 3.22in } else { 0.95in }
+    let rule-h = if pg == 1 { 7.05in } else { 8.85in }
+    place(
+      top + center,
+      dy: top-skip,
+      line(start: (0pt, 0pt), end: (0pt, rule-h), stroke: 0.55pt + ink),
+    )
+  },
+)
 #set text(font: ("EB Garamond", "Libertinus Serif"), size: 11pt, fill: ink, hyphenate: true, lang: "en")
 #set par(justify: true, leading: 0.62em)
 
@@ -67,8 +80,34 @@
   #place(line(start: (0pt, 5pt), end: (5pt, 0pt), stroke: 0.45pt + ink))
 ]
 
+#let drop-cap(letter, rest) = layout(size => {
+  let cap = text(size: 33pt, weight: 500)[#letter]
+  let cap-w = measure(cap).width + 4pt
+  let cap-h = measure(cap).height
+  let avail = size.width - cap-w
+  let words = rest.split(" ")
+  let n = 0
+  for i in range(1, words.len() + 1) {
+    let h = measure(width: avail, words.slice(0, i).join(" ")).height
+    if h > cap-h {
+      n = calc.max(1, i - 1)
+      break
+    }
+    n = i
+  }
+  [
+    #block(above: 0pt, below: 0.15em, breakable: false)[
+      #place(top + left, cap)
+      #box(width: 100%, height: cap-h)[
+        #pad(left: cap-w, top: 1pt)[#words.slice(0, n).join(" ")]
+      ]
+    ]
+    #words.slice(n).join(" ")
+  ]
+})
+
 #columns(2, gutter: 0.4in)[
-  #par[#text(size: 26pt, weight: 500)[S]#h(1pt)even wins in ten tries is 70 percent. Write it as 7 and 10, because the percent alone throws away the sample. Ten tries is a short record. The next ten can land far from seven, and one lucky week is a thin basis for a change.]
+  #drop-cap("S", "even wins in ten tries is 70 percent. Write it as 7 and 10, because the percent alone throws away the sample. Ten tries is a short record. The next ten can land far from seven, and one lucky week is a thin basis for a change.")
 
   Comparing two rates is three steps. Start from the counts. Take out the part both sides share. Then ask whether the gap that remains is larger than the noise. The numbers below are small enough to recompute by hand.
 
@@ -78,9 +117,11 @@
 
   #align(center)[
     #text(fill: red, style: "italic", size: 10pt)[7 of 10 = 70%]
-    #v(2pt)
-    #line(length: 100%, stroke: 0.7pt + ink)
     #v(1pt)
+    #box(width: 100%, height: 16pt)[
+      #place(top + left, dx: 70% - 3.5pt, polygon(fill: red, (3.5pt, 7pt), (0pt, 0pt), (7pt, 0pt)))
+      #place(top + left, dy: 8pt, line(length: 100%, stroke: 0.7pt + ink))
+    ]
     #grid(
       columns: (1fr, 1fr, 1fr),
       align: (left, center, right),
@@ -149,10 +190,14 @@
 
   North contributes 0.20 × 0.80 / 200 = 0.00080. South contributes 0.15 × 0.85 / 200 = 0.00064. The sum is 0.00144, and its square root is about 0.038. Twice that is about 0.076. The gap of 0.05 sits inside the band.
 
+  // Band runs 0 to 0.076 on a 0 to 0.12 line. The gap, 0.05, is 0.05/0.12 of the way across.
   #align(center)[
-    #box(rect(width: 68%, height: 11pt, fill: hatch, stroke: 0.6pt + ink))
-    #v(2pt)
-    #text(size: 9pt, style: "italic")[Hatched band: two standard errors, 0.076. The gap, 0.05, falls inside it.]
+    #box(width: 100%, height: 22pt)[
+      #place(top + left, dx: 41.7% - 3.5pt, polygon(fill: red, (3.5pt, 7pt), (0pt, 0pt), (7pt, 0pt)))
+      #place(top + left, dy: 8pt, rect(width: 63.3%, height: 10pt, fill: hatch, stroke: 0.6pt + ink))
+      #place(top + left, dy: 13pt, line(length: 100%, stroke: 0.7pt + ink))
+    ]
+    #text(size: 9pt, style: "italic")[Hatched band: two standard errors, 0.076. The red mark is the gap, 0.05.]
   ]
 
   #rulecall[Trust a gap that clears two standard errors. When the gap falls short, collect more tries and keep both rates on the page.]
@@ -171,13 +216,32 @@
 
   A gap of 0.10 needs 144 tries a side. A gap of 0.05 needs 576. A gap of 0.02 needs 3,600. The shops above have 200, short of 576, which matches the standard-error check.
 
+  // Widths are n / 3600 of one maximum, so 144 : 576 : 3600 stays 1 : 4 : 25.
   #align(center)[
-    #stack(dir: ttb, spacing: 4pt,
-      grid(columns: (28pt, 1fr, auto), column-gutter: 6pt, align: (right, left, left), gutter: 4pt,
-        text(size: 9pt)[0.10], rect(width: 8%, height: 9pt, stroke: 0.6pt + ink), text(size: 9pt)[144],
-        text(size: 9pt)[0.05], rect(width: 18%, height: 9pt, stroke: 0.6pt + ink), text(size: 9pt)[576],
-        text(size: 9pt)[0.02], rect(width: 78%, height: 9pt, fill: hatch, stroke: 0.6pt + ink), text(size: 9pt, fill: red, style: "italic")[3,600],
-      ),
+    #stack(
+      dir: ttb,
+      spacing: 5pt,
+      ..((("0.10", 144, "144", false), ("0.05", 576, "576", false), ("0.02", 3600, "3,600", true))).map(row => {
+        let (gap, n, label, hatched) = row
+        let w = 148pt * n / 3600
+        grid(
+          columns: (26pt, w, auto),
+          column-gutter: 6pt,
+          align: horizon,
+          align(right, text(size: 9pt)[#gap]),
+          rect(
+            width: 100%,
+            height: 9pt,
+            stroke: 0.6pt + ink,
+            fill: if hatched { hatch } else { none },
+          ),
+          text(
+            size: 9pt,
+            fill: if hatched { red } else { ink },
+            style: if hatched { "italic" } else { "normal" },
+          )[#label],
+        )
+      }),
     )
   ]
   #align(center)[#text(size: 9pt, style: "italic")[Illustrative example. Computed from $n = (1.2 / "gap")^2$.]]

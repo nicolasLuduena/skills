@@ -196,9 +196,10 @@
 
     svg text {
       font-family: "EB Garamond", Palatino, "Palatino Linotype", Georgia, serif;
-      fill: var(--ink);
       font-variant-numeric: lining-nums tabular-nums;
     }
+
+    svg text.mark { fill: var(--red); }
 
     figcaption {
       text-align: center;
@@ -359,7 +360,7 @@
 
       <figure>
         <svg viewBox="0 0 340 86" role="img" aria-label="A number line from 0 to 100 with a mark at 70 percent">
-          <text x="232" y="16" text-anchor="middle" fill="#a32727" font-style="italic" font-size="13">7 of 10 = 70%</text>
+          <text class="mark" x="232" y="16" text-anchor="middle" font-style="italic" font-size="13">7 of 10 = 70%</text>
           <polygon points="232,44 225.5,32 238.5,32" fill="#a32727"/>
           <line x1="14" y1="48" x2="326" y2="48" stroke="#1c1915" stroke-width="1"/>
           <g stroke="#1c1915" stroke-width="0.8">
@@ -469,7 +470,7 @@
               <line x1="0" y1="0" x2="0" y2="5" stroke="#1c1915" stroke-width="0.7"/>
             </pattern>
           </defs>
-          <text x="145" y="15" text-anchor="middle" fill="#a32727" font-style="italic" font-size="13">gap 0.05</text>
+          <text class="mark" x="145" y="15" text-anchor="middle" font-style="italic" font-size="13">gap 0.05</text>
           <text x="214" y="32" text-anchor="end" font-style="italic" font-size="11">two standard errors</text>
           <polygon points="145,46 138.5,34 151.5,34" fill="#a32727"/>
           <rect x="18" y="48" width="196" height="14" fill="url(#hatch-band)" stroke="#1c1915" stroke-width="0.7"/>
@@ -521,13 +522,13 @@
             <text x="42" y="60">0.05</text>
             <text x="42" y="96">0.02</text>
           </g>
-          <rect x="50" y="10" width="9" height="18" fill="none" stroke="#1c1915" stroke-width="0.9"/>
-          <rect x="50" y="46" width="37" height="18" fill="none" stroke="#1c1915" stroke-width="0.9"/>
+          <rect x="50" y="10" width="8.4" height="18" fill="none" stroke="#1c1915" stroke-width="0.9"/>
+          <rect x="50" y="46" width="33.6" height="18" fill="none" stroke="#1c1915" stroke-width="0.9"/>
           <rect x="50" y="82" width="210" height="18" fill="url(#hatch-bar)" stroke="#1c1915" stroke-width="0.9"/>
           <g font-size="12">
-            <text x="64" y="24">144</text>
-            <text x="92" y="60">576</text>
-            <text x="266" y="96" fill="#a32727" font-style="italic">3,600</text>
+            <text x="63" y="24">144</text>
+            <text x="88" y="60">576</text>
+            <text class="mark" x="266" y="96" font-style="italic">3,600</text>
           </g>
         </svg>
         <figcaption>Illustrative example. Computed from n = (1.2 / gap)<sup>2</sup>.</figcaption>
