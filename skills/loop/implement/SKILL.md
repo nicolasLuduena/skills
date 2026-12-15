@@ -4,7 +4,7 @@ description: "Implement a piece of work based on a spec or set of tickets."
 disable-model-invocation: true
 metadata:
   fork:
-    change: "Adds Freeze tests: an isolated test-author subagent commits failing contract and adversarial tests before implementation and records them as protected paths, so later tickets cannot weaken them either; one-round disputes end in an amend commit. A frozen test may fail by not compiling, with names from the ticket or the freeze commit message, and the test-author may answer nothing to freeze. Reads per-issue agent-models markers plus docs/agents/verification.md and .agents/verification.local.md (from the main checkout, since a worktree lacks the gitignored file), and runs Build in a subagent when the marker names another implement model. Adds the Verify step: the change ships with Evidence from the repo's verification skill and configured heavy checks, not only green tests. Ends at a draft PR whose body the pr skill writes, after acting on code-review's findings (on the review model), not at a commit: an Implementer told only to commit stopped with no PR (#14). Re-drives Verify after code-review fixes, so Evidence matches the pushed head (#20). Evidence lives in the PR body: text quoted, images pushed to an orphan branch and embedded. A feature file's end state restates the ticket's acceptance criteria."
+    change: "Adds Freeze tests: an isolated test-author subagent commits failing contract and adversarial tests before implementation and records them as protected paths, so later tickets cannot weaken them either; one-round disputes end in an amend commit. A frozen test may fail by not compiling, with names from the ticket or the freeze commit message, and the test-author may answer nothing to freeze. Reads per-issue agent-models markers plus docs/agents/verification.md and .agents/verification.local.md (from the main checkout, since a worktree lacks the gitignored file), and runs Build in a subagent when the marker names another implement model. Adds the Verify step: the change ships with Evidence from the repo's verification skill and configured heavy checks, not only green tests. Ends at a draft PR whose body the pr skill writes, not at a commit: an Implementer told only to commit stopped with no PR (#14). Drops internal code-review: independent review runs outside this skill (for example from implement-loop), and follow-up review fixes re-drive Verify so Evidence matches the pushed head (#20). Evidence lives in the PR body: text quoted, images pushed to an orphan branch and embedded. A feature file's end state restates the ticket's acceptance criteria."
 ---
 
 Implement the work described by the user in the spec or tickets.
@@ -13,7 +13,7 @@ If the user passes a ticket reference, fetch it from the issue tracker and state
 
 Read `docs/agents/verification.md` and `.agents/verification.local.md` if either exists. The second is gitignored, so in a worktree read it from the main checkout: the first path in `git worktree list`. Check the ticket for an `<!-- agent-models: implement=<model>, review=<model>, test=<model> -->` marker (`test` is optional and defaults to `review`). Where the marker omits a field, fall back to `.agents/verification.local.md`.
 
-If `implement` names a model other than the one you run on, do Build, and every fix after code-review, in a subagent on that model, handing it the Build section and the rules below. The rest stays with you.
+If `implement` names a model other than the one you run on, do Build, and any later review fixes, in a subagent on that model, handing it the Build section and the rules below. The rest stays with you.
 
 ## Freeze tests
 
@@ -49,10 +49,7 @@ Without a verification skill, run any local or remote heavy checks from `docs/ag
 
 ## Finish
 
-1. Commit your work.
-2. Call the Skill tool with "code-review" since `origin/<base>` (the branch the user named, else the default), passing the ticket or spec and the `review` model (different from the implementing model when configured).
-3. Fix its findings and commit, or say in the PR body why not. If a fix touched code, run Verify again, from Launch to Cleanup, for the feature files or suites it affects, and commit what that run changes.
-4. Push. When the Evidence holds images, publish them on a branch that shares no history with the code, and note the commit for the body's links:
+1. Commit your work and push. When the Evidence holds images, publish them on a branch that shares no history with the code, and note the commit for the body's links:
 
    ```sh
    export GIT_INDEX_FILE="$(mktemp -u)"
@@ -62,6 +59,8 @@ Without a verification skill, run any local or remote heavy checks from `docs/ag
    git push -f origin "$commit:refs/heads/evidence/<VERIFY_RUN_ID>"
    ```
 
-5. Write the body with the Skill tool and "pr", including the diff-integrity result, heavy-check status, and any amended frozen tests or `nothing to freeze` reason, and open the PR as a draft against the base.
+2. Write the body with the Skill tool and "pr", including heavy-check status and any amended frozen tests or `nothing to freeze` reason, and open the PR as a draft against `origin/<base>` (the branch the user named, else the default).
 
 Done when the draft PR exists, its body has the Evidence section, every image it embeds renders, and that Evidence was captured at the pushed head.
+
+When review findings arrive later on this PR, decide what to fix and what to push back on (with reasons). Commit fixes, re-run Verify from Launch to Cleanup for affected feature files or suites when code changed, push (refreshing the evidence branch and PR body when Evidence changed), and report each fix, objection, and the new commit range.

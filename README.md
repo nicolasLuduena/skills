@@ -9,8 +9,9 @@ The skills my agents and I run on. A frozen fork of
 
 ## Layout
 
-- `skills/loop/`: the skills an agent runs on its own. `implement`, `research`
-  and `quality-scan` are the entry points; `pr`, `tdd`, `code-review`, `codebase-design`,
+- `skills/loop/`: the skills an agent runs on its own. `implement`, `code-review`,
+  `research` and `quality-scan` are the entry points (`implement-loop` runs
+  `implement` then `code-review`); `pr`, `tdd`, `codebase-design`,
   `ponytail-review` and `ponytail-audit` are reached from them.
 - `skills/verify/`: `create-verification-skill` and
   `maintain-verification-skill`, which make and keep a Repo's `verify-<app>`
@@ -31,12 +32,14 @@ codex's invocation policy.
 ![State machine of a ticket, from triage to a draft PR](docs/ticket-states.png)
 
 Blue is a triage label, green a phase of `implement`, yellow waits on me, red
-stops. `/implement-loop` agrees a batch of `ready-for-agent` tickets with me and
-starts `implement` on each, stacking a ticket on its blocker's PR when it has
-only one open.
+stops. `/implement-loop` agrees a batch of `ready-for-agent` tickets with me,
+runs `implement` on each, then runs an independent `code-review` loop (up to
+5 rounds) before marking the PR ready (when `pr-after-review: ready`) and
+starting any ticket stacked on it.
 
-The agent running `implement` coordinates. It hands three phases to subagents,
-each on the model the ticket's `agent-models` marker names:
+The agent running `implement` coordinates Freeze tests and Build (on the models
+the ticket's `agent-models` marker names), while `code-review` runs its three
+axes in an independent thread on the `review` model:
 
 ![The subagents implement launches, and what each one does](docs/subagents.png)
 

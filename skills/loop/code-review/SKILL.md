@@ -3,7 +3,7 @@ name: code-review
 description: "Three-axis review since a fixed point (commit, branch, tag, or merge-base): Quality and Standards (does the change hold up, and does it follow this repo's rules?), Spec (does it match the originating issue or spec?) and Adversarial (were tests or protected files weakened, and can the repo's threat model be broken?). Runs all three in parallel subagents and reports them side by side. Use when asked for a Standards/Spec review, or \"review since X\"."
 metadata:
   fork:
-    change: "Asks only without a remote, so it runs unattended: defaults the fixed point, the spec and the tracker. Standards and Quality merge into one subagent that follows ponytail-review (read by path, since it is user-invoked) and adds the repo's standards, the smell baseline (moved to smell-baseline.md so only that subagent reads it) and the fixed no-ADR-citations rule, since agents keep writing them. Audit is gone: quality-scan runs it. Adds an Adversarial axis whose subagent runs scripts/diff-integrity.sh itself, so the agent under review never handles that evidence, then attacks the repo's threat model. Subagents run on the issue's review model, different from the implementer's."
+    change: "Asks only without a remote, so it runs unattended: defaults the fixed point, the spec and the tracker. Standards and Quality merge into one subagent that follows ponytail-review (read by path, since it is user-invoked) and adds the repo's standards, the smell baseline (moved to smell-baseline.md so only that subagent reads it) and the fixed no-ADR-citations rule, since agents keep writing them. Audit is gone: quality-scan runs it. Adds an Adversarial axis whose subagent runs scripts/diff-integrity.sh itself, so the agent under review never handles that evidence, then attacks the repo's threat model. Subagents run on the issue's review model, different from the implementer's. Adds Re-check mode for follow-up rounds in the same review thread: resumes only the axis subagents that had open findings against the new commits and implementer objections."
 ---
 
 Three-axis review of the diff between `HEAD` and a fixed point:
@@ -40,7 +40,7 @@ Search the repo for every file that documents how code should be written. When `
 
 ### 3. Spawn the three subagents in parallel
 
-Launch all three together in the foreground.
+Launch all three together in the foreground, keeping their handles when the harness supports resuming subagents.
 
 **Quality and Standards subagent prompt** includes:
 
@@ -65,6 +65,15 @@ The Adversarial subagent runs the script itself, so the agent whose change is un
 Present the reports under `## Quality and Standards`, `## Spec`, and `## Adversarial` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings across axes.
 
 End with a one-line summary: total findings per axis, the worst issue within each axis (if any), and the diff-integrity verdict (`clean` or `violations found`).
+
+## Re-check
+
+When called back in the same thread after the implementer pushes fixes (with `<prev-head>..HEAD`, the prior open findings, and the implementer's fixes and objections):
+
+1. Capture the incremental diff (`git diff <prev-head>..HEAD`) and new commits (`git log <prev-head>..HEAD --oneline`).
+2. Re-check **only the axes that had open findings**, resuming those same subagents when the harness supports it (else spawning scoped subagents on only those axes with their prior open findings). Also include Adversarial whenever the new commits touched tests or protected paths.
+3. Give each active axis the incremental diff, new commits, prior open findings, and the implementer's reply, with this brief: "Check only: (a) for each prior open finding, whether it is now resolved (fixed, or the implementer's objection holds) or still open (and why); (b) any new bug, regression, or violation introduced by `<prev-head>..HEAD`. Leave untouched code alone." When Adversarial runs, it re-runs `<script path> <fixed-point>` first and pastes its output.
+4. Aggregate under the same per-axis headings, showing only open findings (or `clean`) and the one-line summary (resolved count, still-open count per axis, and diff-integrity verdict).
 
 ## Why separate axes
 
