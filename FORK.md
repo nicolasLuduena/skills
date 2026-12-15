@@ -49,6 +49,7 @@ in its frontmatter, so a diff against upstream stays readable.
 | `hand/implement-spec` | Runs a test-author subagent before each ticket's implementer to commit frozen acceptance tests and record them as protected paths (one-round disputes), reads per-ticket `agent-models` markers and verification config, copies the gitignored local config into each worktree, and passes the `review` model to `code-review`. |
 | `hand/triage` | Appends the `agent-models` marker to the issue description when applying `ready-for-agent` and defaults are configured in `.agents/verification.local.md`. |
 | `hand/setup-matt-pocock-skills` | Adds Section D for verification: protected paths written from exploration without asking, threat-model guardrails, discovered suites (`local`, `ci`, `remote`), and gitignored `.agents/verification.local.md` for default models and remote targets. |
+| `hand/teach` | Uses `academic-paper-style` for lessons and reference pages instead of generic Tufte guidance. |
 
 ## Our skills (`skills/loop/`)
 
@@ -65,6 +66,7 @@ Planned, not yet written: the merge-conflict flow.
 | [`implement-loop`](skills/hand/implement-loop/SKILL.md) | Agrees a batch of `ready-for-agent` tickets with me, then starts `implement` on each in its own thread and worktree, on the ticket's `implement` model, a few at a time. A ticket with one open blocker stacks on that blocker's PR branch. |
 | [`manual-pr-review`](skills/hand/manual-pr-review/SKILL.md) | The human reviewer's. Reads the PR and its sources, gives an ELI5 and a before/after walkthrough, a leaf-to-complex reading order with per-stop questions, findings that are reproduced and cited, and the in/out boundary. Understands and judges a change; a compliance verdict is `loop/code-review`'s job. |
 | [`vertical-slicing`](skills/hand/vertical-slicing/SKILL.md) | Shared reference for `to-spec` and `to-tickets`. Each ticket is a vertical slice, and every definition (function, constant, class, type, column, endpoint) lands in the ticket that first uses it, because a human reviews each PR alone. Names the one allowed horizontal cut and how to mark it. |
+| [`academic-paper-style`](skills/hand/academic-paper-style/SKILL.md) | Default visual style for HTML visual artifacts, explainers, tutorials, guides, and reports. Flowing two-column offprint in EB Garamond, one red accent, booktabs, and `.wide` full-width blocks. Inspired by @jasperbellx's guide "How to Use Statistics to Win on Prediction Markets"; the template uses placeholder words. |
 
 ## Ponytail's review and audit
 
